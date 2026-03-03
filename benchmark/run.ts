@@ -1,4 +1,4 @@
-const RUNS = 20;
+const RUNS = 200;
 
 async function subject(): Promise<void> {
   // TODO: run the actual parser here
@@ -43,7 +43,7 @@ function stats(samples: number[]): Stats {
 function fmt(ms: number): string {
   if (ms >= 1000) return `${(ms / 1000).toFixed(4)} s`;
   if (ms >= 1) return `${ms.toFixed(4)} ms`;
-  return `${(ms * 1000).toFixed(4)} μs`;
+  return `${(ms * 1000).toFixed(2)} μs`;
 }
 
 function printStats({ median, mean, min, max }: Stats): void {
