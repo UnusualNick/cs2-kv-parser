@@ -1,6 +1,8 @@
 # cs2-kv-parser
 
-A fast KeyValues parser for CS2 game files (e.g. `items_game.txt`, `csgo_english.txt`).
+A blazingly-fast KeyValues parser for CS2 game files (e.g. `items_game.txt`, `csgo_english.txt`).
+
+(And before you ask, no, it's not written in Rust. 🦀 It's TypeScript and it's plenty fast, thanks!)
 
 ## Goal
 
