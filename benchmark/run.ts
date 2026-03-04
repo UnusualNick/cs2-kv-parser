@@ -1,23 +1,26 @@
+import { readFileSync } from "fs";
+import { join } from "path";
+import { deserialize } from "../lib/main.ts";
+
 const RUNS = 200;
 
-async function subject(): Promise<void> {
-  // TODO: run the actual parser here
-}
-
-async function measure(): Promise<number> {
+async function measure(subject: () => void | Promise<void>): Promise<number> {
   const start = performance.now();
   await subject();
   return performance.now() - start;
 }
 
-async function collectSamples(n: number): Promise<number[]> {
-  await measure(); // warm-up, not counted
+async function collectSamples(
+  n: number,
+  subject: () => void | Promise<void>,
+): Promise<number[]> {
+  await measure(subject); // warm-up, not counted
 
   const samples: number[] = [];
   for (let i = 1; i <= n; i++) {
-    const ms = await measure();
+    const ms = await measure(subject);
     samples.push(ms);
-    console.log(`Run ${i}: ${fmt(ms)}`);
+    // console.log(`Run ${i}: ${fmt(ms)}`); // Uncomment to see individual runs
   }
   return samples;
 }
@@ -47,12 +50,37 @@ function fmt(ms: number): string {
 }
 
 function printStats({ median, mean, min, max }: Stats): void {
-  console.log("-----------------------------------");
-  console.log(`Median: ${fmt(median)}`);
-  console.log(`Mean:   ${fmt(mean)}`);
-  console.log(`Min:    ${fmt(min)}`);
-  console.log(`Max:    ${fmt(max)}`);
+  console.log(
+    `Median: ${fmt(median)} | Mean: ${fmt(mean)} | Min: ${fmt(min)} | Max: ${fmt(max)}`,
+  );
 }
 
-printStats(stats(await collectSamples(RUNS)));
-export {};
+async function runBenchmark(
+  name: string,
+  subject: () => void | Promise<void>,
+  runs: number = RUNS,
+) {
+  console.log(`\n--- Benchmark: ${name} (${runs} runs) ---`);
+  const samples = await collectSamples(runs, subject);
+  printStats(stats(samples));
+}
+
+const csgo = readFileSync(join(__dirname, "csgo_english.txt"), "utf8");
+const items = readFileSync(join(__dirname, "items_game.txt"), "utf8");
+
+export async function runBenchmarks() {
+  await runBenchmark("deserialize csgo_english.txt", () => {
+    deserialize(csgo);
+  });
+
+  await runBenchmark("deserialize items_game.txt", () => {
+    deserialize(items);
+  });
+
+  // Example of extension for options:
+  // await runBenchmark("deserialize items_game.txt (with example options)", () => {
+  //     deserialize(items, { someFutureOption: true } as any);
+  // });
+}
+
+runBenchmarks().catch(console.error);
