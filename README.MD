@@ -6,6 +6,10 @@ A fast KeyValues parser for CS2 game files (e.g. `items_game.txt`, `csgo_english
 
 Parse large KV files quickly. The format is straightforward but the files are big, so the focus is on keeping allocations and unnecessary work to a minimum.
 
+## Supported Formats
+
+We provide support for kv/kv2/kv3/kv4 formats, but with the restrictions described below.
+
 ## Trade-offs
 
 Speed is the priority, so a few things are intentionally left out:
