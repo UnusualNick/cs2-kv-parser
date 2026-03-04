@@ -1,0 +1,11 @@
+{
+  "name": "cs2-kv-parser",
+  "version": "1.0.0",
+  "description": "Valve KeyValues parser",
+  "main": "lib/main.ts",
+  "scripts": {
+    "test": "bun test",
+    "bench": "bun run benchmark/run.ts"
+  },
+  "type": "module"
+}

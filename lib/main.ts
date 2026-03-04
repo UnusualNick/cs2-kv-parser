@@ -1,35 +1,77 @@
 import { Token } from "./types";
 
-function tokenize(line: string): Token[] {
+function tokenize(text: string): Token[] {
   const tokens: Token[] = [];
-  const preparedLine = line.trim();
-  if (preparedLine.length === 0) {
-    return tokens;
-  }
-
-  if (preparedLine === "{") {
-    tokens.push("{");
-    return tokens;
-  }
-  if (preparedLine === "}") {
-    tokens.push("}");
-    return tokens;
-  }
-  let quotationCounter = 0;
+  let inString = false;
+  let escapeNext = false;
   let buf = "";
-  for (const char of preparedLine) {
-    if (char === '"') {
-      if (quotationCounter++ === 2) {
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+
+    if (inString) {
+      if (escapeNext) {
+        buf += char;
+        escapeNext = false;
+      } else if (char === "\\") {
+        escapeNext = true;
+      } else if (char === '"') {
         tokens.push(buf);
         buf = "";
-        quotationCounter = 0;
+        inString = false;
+      } else {
+        buf += char;
       }
     } else {
-      buf += char;
+      if (char === '"') {
+        inString = true;
+      } else if (char === "{" || char === "}") {
+        tokens.push(char);
+      }
     }
   }
-  if (quotationCounter % 2 === 1) {
+
+  if (inString) {
     throw new Error("Syntax error: Unbalanced quotation marks");
   }
+
   return tokens;
+}
+
+export function deserialize(text: string | Buffer): any {
+  if (Buffer.isBuffer(text)) {
+    text = text.toString("utf8");
+  }
+  const tokens = tokenize(text as string);
+  let pos = 0;
+
+  function parseObject(): any {
+    const obj: any = {};
+
+    while (pos < tokens.length) {
+      if (tokens[pos] === "}") {
+        pos++; // consume }
+        return obj;
+      }
+
+      const key = tokens[pos];
+      pos++; // consume key
+
+      let value: any;
+      if (tokens[pos] === "{") {
+        pos++; // consume {
+        value = parseObject();
+      } else {
+        value = tokens[pos];
+        pos++; // consume string value
+      }
+
+      obj[key] = value;
+    }
+
+    return obj;
+  }
+
+  // Root is just an object without the enclosing {}
+  return parseObject();
 }
